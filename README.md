@@ -34,7 +34,9 @@ Tick rules or make your own, then test every combination on the open chart. Each
 
 ### Insider and forum signals
 
-At every start `collector/signals.py` reads the public `nordnet-scraper` repo and stores daily totals for its Oslo stocks: insider buys and sales, number of forum posts and average mood. No names or post texts are copied. They show on daily charts under Indicators, and as rules in the lab. Forum rules unlock at about 165 trading days of history; steady collection began on 26 August 2026.
+At every start `collector/signals.py` reads the public `nordnet-scraper` repo and stores daily totals for its Oslo stocks: insider buys and sales, and the number and mood of forum posts by users with three stars. No names or post texts are copied. They show on daily charts under Indicators, and as rules in the lab.
+
+Stars count as they were when the post was logged, which began on 17 November 2026. Older posts are left out, because today's stars reward users whose stocks have already gone up. The forum rule unlocks at about 165 trading days of history.
 
 ## Run it on your own computer instead
 

@@ -9,7 +9,7 @@ const Lab = {
     close: ["Price", null], num: ["Number", 50], ema: ["EMA", 20], sma: ["SMA", 50], rsi: ["RSI", 14], macd: ["MACD line", null], signal: ["MACD signal", null],
     upper: ["Bollinger upper", 20], lower: ["Bollinger lower", 20], high: ["Highest high before", 20], low: ["Lowest low before", 20],
     change: ["Change in % over", 20], volume: ["Volume", null], volavg: ["Average volume", 20], vwap: ["VWAP", null],
-    insider: ["Net insider buying, million NOK, over", 20], insell: ["Insider sales, million NOK, over", 20], posts: ["Forum posts, times normal, over", 3], mood: ["Forum mood, -1 to 1, over", 5],
+    insider: ["Net insider buying, million NOK, over", 20], insell: ["Insider sales, million NOK, over", 20], posts: ["3-star forum posts over", 5], mood: ["3-star forum mood, -1 to 1, over", 5],
   },
   DAILY: ["insider", "insell", "posts", "mood"], // only exist on daily bars of Oslo stocks
   uses: (rule, kinds) => [rule.in, rule.out].some(c => c && (kinds.includes(c[0]) || kinds.includes(c[3]))),
@@ -30,8 +30,7 @@ const Lab = {
     { id: "vwap", name: "Price above VWAP", in: ["close", 0, ">", "vwap", 0], intraday: true },
     { id: "insbuy", name: "Insiders bought 0.5m NOK or more, net, in 20 days", in: ["insider", 20, ">", "num", 0.5] },
     { id: "insnosell", name: "No insider sales above 0.5m NOK in 20 days", in: ["insell", 20, "<", "num", 0.5] },
-    { id: "quiet", name: "Forum not in a frenzy (posts below 2x normal)", in: ["posts", 3, "<", "num", 2] },
-    { id: "mood", name: "Forum mood positive", in: ["mood", 5, ">", "num", 0.1] },
+    { id: "star3", name: "3-star users positive in the last 5 days", in: ["mood", 5, ">", "num", 0.3] },
   ],
 
   operand(bars, kind, n) {
@@ -55,10 +54,7 @@ const Lab = {
       case "vwap": return LabInd.vwap(bars);
       case "insider": return sum(b => b.buy == null ? null : b.buy - b.sell);
       case "insell": return sum(b => b.sell);
-      case "posts": { // average over n days against the 20 days before them
-        const p = bars.map(b => b.posts ?? null);
-        return p.map((_, i) => { const j = i - n - 19; if (j < 0 || p[j] == null) return null; let a = 0, b = 0; for (let k = j; k <= i; k++) k > i - n ? a += p[k] : b += p[k]; return (a / n) / Math.max(b / 20, .5); });
-      }
+      case "posts": return sum(b => b.posts);
       case "mood": { // weighted by posts, so one post does not count as much as fifty
         const w = sum(b => b.posts), m = sum(b => b.posts == null ? null : b.posts * b.mood); return w.map((x, i) => x == null ? null : x ? m[i] / x : 0);
       }

@@ -1,7 +1,7 @@
 """Daily signals for Oslo stocks from the nordnet-scraper repo.
 
 Writes signals/<id>.csv with one line per day that has something:
-  t (UTC midnight of the trading day), insider buys and sales in NOK, forum posts, forum mood -1 to 1
+  t (UTC midnight of the trading day), insider buys and sales in NOK, posts by 3-star forum users, their mood -1 to 1
 Only daily totals are stored, never names or post texts.
 signals/meta.json says from which day each source exists, so "no data" is not read as "nothing happened".
 """
@@ -62,23 +62,18 @@ def build(repo, store):
         rows[ticker, trading_day(t["published"])][0 if t["direction"] > 0 else 1] += t["value_nok"]
     first_news = min(p.stem[-7:] for p in (data / "news").glob("messages_*.jsonl")) + "-01"
 
-    score = {s["key"]: s for s in lines(data / "sentiment" / "scores.jsonl")}
-    per_day, seen = defaultdict(int), set()
-    for path in sorted((data / "archive").glob("posts_*.jsonl")):
-        for p in lines(path):
-            ticker = tickers.get(p["slug"])
-            if not ticker or p["key"] in seen or not p.get("posted_at"):
-                continue
-            seen.add(p["key"])
-            day = trading_day(p["posted_at"])
-            per_day[day] += 1
-            r, s = rows[ticker, day], score.get(p["key"])
+    # Only users with three stars. The log froze each user's stars when the post was seen.
+    # Today's stars must not be used for old posts: they reward recent gains, so they would
+    # pick the users who turned out to be right.
+    first_forum = None
+    for p in lines(data / "copytrade" / "forum_signals.jsonl"):
+        day = trading_day(p["frozen_at"])
+        first_forum = min(first_forum or day, day)
+        if p["stars"] == 3 and p["ticker"] in known:
+            r = rows[p["ticker"], day]
             r[2] += 1
-            if s and s["relevance"] > 0:
-                r[3] += s["sentiment"] * s["relevance"]
-                r[4] += s["relevance"]
-    # The archive has stray old posts. The forum starts on the first day of steady collection.
-    first_forum = min((d for d, n in per_day.items() if n >= 100), default=None)
+            r[3] += p["sent"]
+            r[4] += 1
 
     out = defaultdict(list)
     for (ticker, day), (buy, sell, posts, mood, weight) in sorted(rows.items(), key=lambda x: (x[0][0], x[0][1])):

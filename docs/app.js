@@ -7,7 +7,7 @@ const S = { sym: load("sym", "EQNR_OL"), tf: load("tf", "5m"), kind: load("kind"
 let europe = [], euUpdated = 0, limit = 60, overlay = null;
 let index = [], quotes = {}, updated = 0, bars = [], tool = null, pending = null, shown = "", job = 0;
 
-const INDICATORS = { volume: "Volume", ema20: "EMA 20", ema50: "EMA 50", sma200: "SMA 200", boll: "Bollinger bands 20, 2", vwap: "VWAP, daily reset", rsi: "RSI 14", macd: "MACD 12, 26, 9", insiders: "Insider trades (Oslo, 1D)", forum: "Forum posts and mood (Oslo, 1D)" };
+const INDICATORS = { volume: "Volume", ema20: "EMA 20", ema50: "EMA 50", sma200: "SMA 200", boll: "Bollinger bands 20, 2", vwap: "VWAP, daily reset", rsi: "RSI 14", macd: "MACD 12, 26, 9", insiders: "Insider trades (Oslo, 1D)", forum: "3-star forum posts and mood (Oslo, 1D)" };
 const KINDS = { Candles: LC.CandlestickSeries, Bars: LC.BarSeries, Line: LC.LineSeries, Area: LC.AreaSeries };
 const HINTS = { trend: "Click two points on the chart", level: "Click a price on the chart", fib: "Click the start of the move, then the end" };
 const intraday = () => ["1m", "5m", "15m", "1h"].includes(S.tf);
@@ -76,7 +76,7 @@ function build() {
     line(m.line, C.ink, { lineWidth: 2, title: "MACD" }, pane); line(m.signal, "#d18a00", { lineWidth: 2 }, pane); chart.panes()[pane++].setStretchFactor(.28);
   }
   if (on("forum") && bars.some(b => b.posts != null)) { // height: posts that day, colour: mood
-    add(LC.HistogramSeries, bars.map(b => b.posts == null ? { time: b.time } : { time: b.time, value: b.posts, color: b.mood > .1 ? C.up : b.mood < -.1 ? C.down : C.soft }), { title: "Posts", priceFormat: { type: "volume" }, lastValueVisible: true }, pane); chart.panes()[pane++].setStretchFactor(.28);
+    add(LC.HistogramSeries, bars.map(b => b.posts == null ? { time: b.time } : { time: b.time, value: b.posts, color: b.mood > .1 ? C.up : b.mood < -.1 ? C.down : C.soft }), { title: "3-star posts", priceFormat: { type: "volume" }, lastValueVisible: true }, pane); chart.panes()[pane++].setStretchFactor(.28);
   }
   if (pane > 1) chart.panes()[0].setStretchFactor(1);
   drawings.set(S.draw[S.sym] || [], bars.map(b => b.time));
