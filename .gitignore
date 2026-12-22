@@ -1,3 +1,7 @@
 _data/
 _europe/
 __pycache__/
+.venv/
+.wrangler/
+.dev.vars
+node_modules/

@@ -20,7 +20,19 @@ const Data = (() => {
       // The all-Europe files sit on their own branch, saved about every ten minutes.
       const r = await fetch(path.startsWith("eu/") ? raw + cfg.wideBranch + path.slice(2) : base + path); if (r.status === 404) return ""; if (!r.ok) throw Error("HTTP " + r.status); return r.text(); },
   };
-  const src = window.MINUTT_SOURCE || github;
+  // The private site: our own server holds the GitHub key and hands out the files.
+  const heads = {};
+  const get = async path => { const r = await fetch("/data/" + path); if (r.status === 404) return ""; if (!r.ok || r.redirected) throw Error("HTTP " + r.status); return r.text(); };
+  const head = async branch => { const sha = (await get("head/" + branch)).trim(); if (!/^[0-9a-f]{40}$/.test(sha)) throw Error("No prices in " + branch); const same = heads[branch] === sha; heads[branch] = sha; return !same; };
+  const proxy = {
+    refresh: () => head("data"),
+    async text(path) {
+      if (!path.startsWith("eu/")) return get(`at/${heads.data}/${path}`);
+      if (path === "eu/europe.json" || !heads["data-europe"]) await head("data-europe");
+      return get(`at/${heads["data-europe"]}/${path.slice(3)}`);
+    },
+  };
+  const src = window.MINUTT_SOURCE || (cfg.proxy ? proxy : github);
 
   const json = async p => { const t = await src.text(p); return t ? JSON.parse(t) : null; };
   const parse = t => t.split("\n").filter(Boolean).map(l => { const p = l.split(",").map(Number); return { time: p[0], open: p[1], high: p[2], low: p[3], close: p[4], volume: p[5] }; });

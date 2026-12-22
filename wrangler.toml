@@ -1,0 +1,17 @@
+name = "minutt"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-11-01"
+keep_vars = true          # variables set in the dashboard survive a deploy
+
+[assets]
+directory = "docs"
+binding = "ASSETS"
+run_worker_first = true   # the login check runs before any file is served
+
+[vars]
+REPO = "sebastianSEEB/TBTM"
+# Set these in the Cloudflare dashboard, not here:
+#   TEAM_DOMAIN   yourteam.cloudflareaccess.com
+#   POLICY_AUD    the Application Audience tag of the Access application
+#   OWNER_EMAIL   the only address that may log in
+#   GITHUB_TOKEN  (secret) fine-grained token, this repo only, Contents: read-only
