@@ -93,7 +93,7 @@ function build() {
   }
   if (pane > 1) chart.panes()[0].setStretchFactor(1);
   drawings.set(S.draw[S.sym] || [], bars.map(b => b.time));
-  showAlerts(); legend(); signalNote();
+  showAlerts(); legend(); signalNote(); window.RelateUI?.(bars, S.on, INDICATORS);
 }
 
 function legend(b = bars[bars.length - 1]) {
