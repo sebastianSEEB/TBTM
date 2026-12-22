@@ -138,6 +138,29 @@ const Lab = {
     };
   },
 
+  // One chosen combination between two dates (times in seconds). Buys and sells at the open
+  // after a signal, is in cash otherwise, and is valued at every close. All figures in %.
+  between({ bars, rules, need, fee, from = -Infinity, to = Infinity }) {
+    const st = rules.map(r => Lab.states(bars, r)), ready = Math.max(...st.map(s => s.ready)), f = 1 - fee / 100;
+    let i = Math.max(ready + 1, bars.findIndex(b => b.time >= from)), last = bars.length - 1;
+    while (last >= 0 && bars[last].time > to) last--;
+    if (bars.length && bars[bars.length - 1].time < from) i = bars.length;
+    if (i > last) return null;
+    const first = i, entry = bars[i].open, line = [], trades = [];
+    let cash = 1, shares = 0, inside = 0, peak = 1, fall = 0;
+    for (; i <= last; i++) {
+      const b = bars[i], on = st.filter(s => s.on[i - 1]).length >= need;
+      if (on && !shares) { shares = cash * f / b.open; cash = 0; trades.push({ time: b.time, buy: true }); }
+      else if (!on && shares) { cash = shares * b.open * f; shares = 0; trades.push({ time: b.time, buy: false }); }
+      if (shares) inside++;
+      const v = shares ? shares * b.close * (i === last ? f : 1) : cash; // sold at the end
+      peak = Math.max(peak, v); fall = Math.max(fall, 1 - v / peak);
+      line.push({ time: b.time, value: (v - 1) * 100, hold: (f * b.close / entry * (i === last ? f : 1) - 1) * 100 });
+    }
+    const end = line[line.length - 1];
+    return { start: bars[first].time, end: end.time, late: bars[first - 1].time >= from && first === ready + 1, result: end.value, hold: end.hold, buys: trades.filter(t => t.buy).length, inside: inside / line.length * 100, fall: fall * 100, line, trades };
+  },
+
   // Full detail for one combination: trades and value over time, both starting at 100.
   detail({ bars, rules, fee, share = .7 }, need) {
     const p = Lab.prepare(bars, rules, share), cost = Math.log(1 - fee / 100), trades = [], line = [], full = (1 << rules.length) - 1;

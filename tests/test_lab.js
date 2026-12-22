@@ -34,5 +34,16 @@ assert.deepEqual(A.top.slice(0, 5).map(t => t.train.toFixed(6)), B.top.slice(0, 
 const best = A.top[0], d = Lab.detail({ bars, rules: rules.filter(r => best.ids.includes(r.id)), fee: .1 }, best.need);
 const end = d.line[d.line.length - 1][0] / 100, want = (1 + best.train / 100) * (1 + best.test / 100); assert(Math.abs(end / want - 1) < .0011);
 
+// 6. A chosen period gives the same return as the search engine over the same bars, and stays inside its dates.
+for (const t of A.top.slice(0, 10)) {
+  const rs = rules.filter(r => t.ids.includes(r.id)), pp = Lab.prepare(bars, rs, .7), a = 300, b = 600, full = (1 << rs.length) - 1;
+  const w = Lab.between({ bars, rules: rs, need: t.need, fee: .1, from: bars[a + 1].time, to: bars[b].time }), x = Lab.run(pp, full, t.need, a, b, Math.log(.999));
+  // run() ends at the open after the last bar, between() at its close
+  const held = w.line.length && rs.filter(r => Lab.states(bars, r).on[b - 1]).length >= t.need;
+  assert(Math.abs((1 + w.result / 100) * (held ? bars[b + 1].open / bars[b].close : 1) / Math.exp(x.s) - 1) < 1e-9);
+  assert.equal(w.buys, x.buys); assert.equal(w.start, bars[a + 1].time); assert.equal(w.end, bars[b].time);
+}
+assert.equal(Lab.between({ bars, rules: rules.slice(0, 1), need: 1, fee: .1, from: 1e12 }), null);
+
 const big = Lab.RULES.filter(r => !r.intraday && !Lab.uses(r, Lab.DAILY)), t0 = Date.now(), many = []; while (many.length < 2500) many.push(...bars.map((b, i) => ({ ...b, time: (many.length + i) * 86400 })));
 const r = Lab.search({ bars: many.slice(0, 2500), rules: big, fee: .1, rank: "risk" }); console.log("all lab checks pass;", r.tested, "combinations on 2500 bars in", Date.now() - t0, "ms");

@@ -27,7 +27,16 @@
     <div id="bar">
       <div class="seg" id="tf" role="group" aria-label="Bar length"></div>
       <div class="seg" id="kind" role="group" aria-label="Chart style"></div>
-      <details id="indbox"><summary>Indicators</summary><div id="ind"></div></details>
+      <details id="indbox"><summary>Indicators</summary><div id="indmenu"><div id="ind"></div>
+        <section id="combine" aria-label="Combine indicators">
+          <h2>Combine</h2>
+          <p>Tick what must be true to own the stock.</p>
+          <div id="cparts"></div>
+          <label for="cneed">Own it when <select id="cneed"><option value="all">all of them agree</option><option value="most">most of them agree</option><option value="any">any of them is true</option></select></label>
+          <div class="dates"><label for="cfrom">From<input type="date" id="cfrom"></label><label for="cto">To<input type="date" id="cto"></label></div>
+          <div class="seg" id="cquick" role="group" aria-label="Period"></div>
+          <div id="cresult" role="status"></div>
+        </section></div></details>
       <button id="log" type="button" aria-pressed="false">Log scale</button>
     </div>
     <div id="chartwrap"><div id="legend" aria-live="off"></div><div id="chart"></div><p id="empty" hidden></p></div>
@@ -92,5 +101,6 @@
 <script src="lab.js"></script>
 <script src="app.js"></script>
 <script src="labui.js"></script>
+<script src="combine.js"></script>
 </body>
 </html>

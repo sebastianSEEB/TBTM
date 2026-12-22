@@ -7,7 +7,7 @@ const S = { sym: load("sym", "EQNR_OL"), tf: load("tf", "5m"), kind: load("kind"
 let europe = [], euUpdated = 0, limit = 60, overlay = null;
 let index = [], quotes = {}, updated = 0, bars = [], tool = null, pending = null, shown = "", job = 0;
 
-const INDICATORS = { volume: "Volume", ema20: "EMA 20", ema50: "EMA 50", sma200: "SMA 200", boll: "Bollinger bands 20, 2", vwap: "VWAP, daily reset", rsi: "RSI 14", macd: "MACD 12, 26, 9", insiders: "Insider trades (Oslo, 1D)", forum: "3-star forum posts and mood (Oslo, 1D)" };
+const INDICATORS = { volume: "Volume", ema20: "EMA 20", ema50: "EMA 50", sma200: "SMA 200", boll: "Bollinger bands 20, 2", vwap: "VWAP, daily reset", rsi: "RSI 14", macd: "MACD 12, 26, 9", insiders: "Insider trades (Oslo, 1D)", forum: "3-star forum sentiment graph (Oslo, 1D)" };
 const KINDS = { Candles: LC.CandlestickSeries, Bars: LC.BarSeries, Line: LC.LineSeries, Area: LC.AreaSeries };
 const HINTS = { trend: "Click two points on the chart", level: "Click a price on the chart", fib: "Click the start of the move, then the end" };
 const intraday = () => ["1m", "5m", "15m", "1h"].includes(S.tf);
@@ -52,8 +52,9 @@ function build() {
   chart.timeScale().applyOptions({ timeVisible: intraday(), secondsVisible: false });
   main.attachPrimitive(drawings);
   const inside = S.on.includes("insiders") ? bars.filter(b => b.buy + b.sell >= .1).map(b => { const net = b.buy - b.sell; return { time: b.time, position: net >= 0 ? "belowBar" : "aboveBar", shape: "circle", color: net >= 0 ? C.up : C.down, text: innerWidth > 900 ? `${net >= 0 ? "Bought" : "Sold"} ${num(Math.abs(net), 1)}m` : "" }; }) : [];
-  if (inside.length && !overlay) LC.createSeriesMarkers(main, inside);
-  if (overlay) LC.createSeriesMarkers(main, overlay.map(t => ({ time: t.time, position: t.buy ? "belowBar" : "aboveBar", shape: t.buy ? "arrowUp" : "arrowDown", color: t.buy ? C.up : C.down, text: innerWidth > 900 && overlay.length < 40 ? (t.buy ? "Buy" : "Sell") : "" })));
+  if (inside.length) LC.createSeriesMarkers(main, inside);
+  const combo = window.Combine?.(bars), marks = overlay || combo?.trades;
+  if (marks) LC.createSeriesMarkers(main, marks.map(t => ({ time: t.time, position: t.buy ? "belowBar" : "aboveBar", shape: t.buy ? "arrowUp" : "arrowDown", color: t.buy ? C.up : C.down, text: innerWidth > 900 && marks.length < 40 ? (t.buy ? "Buy" : "Sell") : "" })));
 
   const close = bars.map(b => b.close), at = a => bars.map((b, i) => a[i] == null ? { time: b.time } : { time: b.time, value: a[i] });
   const add = (type, data, opt, pane = 0) => { const s = chart.addSeries(type, { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...opt }, pane); s.setData(data); extra.push(s); return s; };
@@ -68,15 +69,25 @@ function build() {
   if (on("sma200")) line(Ind.sma(close, 200), "#8a6d5a", { lineWidth: 2 });
   if (on("vwap") && intraday()) line(Ind.vwap(bars), C.ink, { lineStyle: 2 });
   if (on("boll")) { const b = Ind.bollinger(close, 20, 2); line(b.up, C.soft); line(b.low, C.soft); }
-  let pane = 1;
+  let pane = 1; const label = (i, text) => LC.createTextWatermark(chart.panes()[i], { horzAlign: "left", vertAlign: "top", lines: [{ text, color: C.soft, fontSize: 12, fontFamily: "'Schibsted Grotesk',sans-serif" }] });
   if (on("rsi")) { const s = line(Ind.rsi(close, 14), C.ink, { lineWidth: 2, title: "RSI", lastValueVisible: true }, pane); for (const price of [30, 70]) s.createPriceLine({ price, color: C.line, lineStyle: 2, axisLabelVisible: false }); chart.panes()[pane++].setStretchFactor(.28); }
   if (on("macd")) {
     const m = Ind.macd(close);
     add(LC.HistogramSeries, bars.map((b, i) => m.hist[i] == null ? { time: b.time } : { time: b.time, value: m.hist[i], color: fade(m.hist[i] >= 0 ? C.up : C.down, .5) }), {}, pane);
     line(m.line, C.ink, { lineWidth: 2, title: "MACD" }, pane); line(m.signal, "#d18a00", { lineWidth: 2 }, pane); chart.panes()[pane++].setStretchFactor(.28);
   }
-  if (on("forum") && bars.some(b => b.posts != null)) { // height: posts that day, colour: mood
-    add(LC.HistogramSeries, bars.map(b => b.posts == null ? { time: b.time } : { time: b.time, value: b.posts, color: b.mood > .1 ? C.up : b.mood < -.1 ? C.down : C.soft }), { title: "3-star posts", priceFormat: { type: "volume" }, lastValueVisible: true }, pane); chart.panes()[pane++].setStretchFactor(.28);
+  if (on("forum") && bars.some(b => b.posts != null)) { // bars: that day, line: last five days, zero in the middle
+    const pf = { priceFormat: { type: "price", precision: 2, minMove: .01 } }, up = C.up, down = C.down;
+    add(LC.HistogramSeries, bars.map(b => b.posts ? { time: b.time, value: b.mood, color: fade(b.mood >= 0 ? up : down, .35) } : { time: b.time }), pf, pane);
+    add(LC.BaselineSeries, at(Lab.operand(bars, "mood", 5)), { ...pf, baseValue: { type: "price", price: 0 }, topLineColor: up, bottomLineColor: down, topFillColor1: fade(up, .3), topFillColor2: fade(up, .03), bottomFillColor1: fade(down, .03), bottomFillColor2: fade(down, .3), lineWidth: 2, lastValueVisible: true }, pane)
+      .createPriceLine({ price: 0, color: C.soft, lineStyle: 0, lineWidth: 1, axisLabelVisible: false });
+    label(pane, "3-star sentiment: line is the last 5 days, bars are each day"); chart.panes()[pane++].setStretchFactor(.32);
+  }
+  if (combo) { // return in % from the first to the last chosen day
+    const pf = { priceFormat: { type: "custom", minMove: .01, formatter: v => pct(v) } }, line = k => { const m = new Map(combo.line.map(p => [p.time, p[k]])); return bars.map(b => m.has(b.time) ? { time: b.time, value: m.get(b.time) } : { time: b.time }); };
+    add(LC.LineSeries, line("hold"), { ...pf, color: C.soft, lineWidth: 1 }, pane);
+    add(LC.BaselineSeries, line("value"), { ...pf, baseValue: { type: "price", price: 0 }, topLineColor: C.up, bottomLineColor: C.down, topFillColor1: fade(C.up, .25), topFillColor2: fade(C.up, .02), bottomFillColor1: fade(C.down, .02), bottomFillColor2: fade(C.down, .25), lineWidth: 2, lastValueVisible: true }, pane);
+    label(pane, `Combination ${pct(combo.result)}, holding ${pct(combo.hold)} (thin line)`); chart.panes()[pane++].setStretchFactor(.4);
   }
   if (pane > 1) chart.panes()[0].setStretchFactor(1);
   drawings.set(S.draw[S.sym] || [], bars.map(b => b.time));
@@ -135,6 +146,7 @@ function places() {
   $("where").replaceChildren(...[["mine", "My list"], ["all", `All of Europe (${europe.length.toLocaleString("en-GB")})`], ...Object.keys(n).sort().map(c => [c, `${c} (${n[c]})`])].map(([value, textContent]) => el("option", { value, textContent })));
   $("where").value = S.where;
 }
+places();
 async function loadEurope() {
   const e = await Data.europe(); euUpdated = Date.now(); if (!e) return;
   europe = e.rows.map(r => ({ id: r[0], symbol: r[1], name: r[2], group: r[3], currency: r[4], days: e.days, eu: true }));
@@ -270,5 +282,5 @@ const beat = () => { if (Date.now() - lastTick >= every - 500 && (!document.hidd
 paint(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { paint(); redraw(); });
 if (window.MINUTT_NOTICE) { $("notice").textContent = window.MINUTT_NOTICE; $("notice").hidden = false; }
 beat(); setInterval(beat, 5000); setInterval(status, 20000); document.addEventListener("visibilitychange", beat);
-window.App = { $, el, load, save, pct, tone, bars: () => bars, frame: () => S.tf, title: () => current()?.name, intraday, col, overlay(t) { overlay = t; redraw(); } };
+window.App = { redraw, $, el, load, save, pct, tone, bars: () => bars, frame: () => S.tf, title: () => current()?.name, intraday, col, overlay(t) { overlay = t; redraw(); } };
 }

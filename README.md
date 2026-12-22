@@ -28,6 +28,10 @@ One Yahoo request returns every minute bar of the day, so each stock is asked fo
 
 The list comes from FinanceDatabase (MIT licence) with one home listing per share. Romania is almost missing, and the Bulgarian, Croatian, Slovenian, Slovak, Cypriot, Maltese and Luxembourg exchanges are not covered. Rebuild it with `tools/build_universe.py`. Symbols that return nothing three times are skipped for a month.
 
+## Combine indicators
+
+Under Indicators, *Combine* takes the rules you tick, a from and to date, and whether all, most or any must agree. It shows the return against just holding, and draws both under the chart. It trades at the open after a signal and uses the cost set in the lab. Forum and insider rules need an Oslo stock on 1D.
+
 ## Strategy lab
 
 Tick rules or make your own, then test every combination on the open chart. Each combination is tried with all rules agreeing and, from three rules up, with a majority agreeing. Trades happen at the open after the signal, long or in cash, with a cost each way. Combinations are ranked on the first 70% of the history and checked on the last 30%. Trust the unseen column, not the learned one. Up to 18 rules at once.
