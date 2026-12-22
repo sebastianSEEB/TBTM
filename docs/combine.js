@@ -29,6 +29,7 @@ window.Combine = bars => {
   const out = [el("b", { className: "big " + tone(r.result), textContent: pct(r.result) }), `${day(r.start)} to ${day(r.end)}. Just holding gave ${pct(r.hold)}.`, `${r.buys} ${r.buys === 1 ? "buy" : "buys"}, in the stock ${Math.round(r.inside)}% of the time, deepest fall ${r.fall.toFixed(1)}%. Cost ${fee}% per trade.`];
   if (r.late) out.push("It starts here because that is the first day all the ticked indicators have data.");
   if (r.buys < 10) out.push(el("p", { className: "warn", textContent: r.buys ? `Only ${r.buys} ${r.buys === 1 ? "buy" : "buys"}, so luck can explain this result.` : "It never bought, so the money stayed in cash." }));
+  if (["5m", "15m", "1h", "1D"].includes(App.frame())) out.push(el("button", { type: "button", textContent: "Trade this automatically", onclick: () => { $("indbox").open = false; PaperUI.robot(C); } }));
   say(...out); return r;
 };
 

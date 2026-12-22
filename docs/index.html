@@ -62,6 +62,38 @@
       <div class="two"><select id="where" aria-label="Which stocks"></select><select id="order" aria-label="Order"><option value="name">By name</option><option value="up">Biggest rise</option><option value="down">Biggest fall</option></select></div>
       <div id="board"></div>
     </section>
+    <section id="paper" aria-label="Paper trading" hidden>
+      <div id="pacct"></div>
+      <form id="pticket">
+        <h2 id="ptitle">Trade</h2>
+        <div class="seg" id="pside" role="group" aria-label="Buy or short"></div>
+        <div class="two"><label for="pamount">Amount<input id="pamount" inputmode="decimal" autocomplete="off" value="10000"></label><label for="punit">In<select id="punit"><option value="nok">NOK</option><option value="qty">Shares</option></select></label></div>
+        <div class="two"><label for="ptype">Order<select id="ptype"><option value="market">At next price</option><option value="limit">Limit</option><option value="stop">Stop</option></select></label><label for="pprice">Price<input id="pprice" inputmode="decimal" autocomplete="off" disabled></label></div>
+        <div class="two"><label for="psl">Stop loss, %<input id="psl" inputmode="decimal" autocomplete="off" placeholder="None"></label><label for="ptp">Take profit, %<input id="ptp" inputmode="decimal" autocomplete="off" placeholder="None"></label></div>
+        <button type="submit" id="pgo">Buy</button>
+      </form>
+      <p id="pmsg" role="status"></p>
+      <h2>Positions</h2><div id="ppos"></div>
+      <div id="porders"></div>
+      <h2>Automatic trading</h2><div id="pbots"></div>
+      <details id="pnew"><summary>Create a robot</summary>
+        <form id="botform">
+          <p id="botwhere"></p>
+          <label for="botmode">When the rules are true<select id="botmode"><option value="long">Buy, and sell when they stop</option><option value="short">Short, and buy back when they stop</option><option value="both">Buy, and go short when they stop</option></select></label>
+          <label for="botneed">True means<select id="botneed"><option value="all">all ticked rules agree</option><option value="most">most ticked rules agree</option><option value="any">any ticked rule is true</option></select></label>
+          <div id="botrules"></div>
+          <div class="two"><label for="botamount">NOK per trade<input id="botamount" inputmode="decimal" autocomplete="off" value="10000"></label><span></span></div>
+          <div class="two"><label for="botsl">Stop loss, %<input id="botsl" inputmode="decimal" autocomplete="off" placeholder="None"></label><label for="bottp">Take profit, %<input id="bottp" inputmode="decimal" autocomplete="off" placeholder="None"></label></div>
+          <button type="submit">Start robot</button>
+        </form>
+      </details>
+      <h2>History</h2><div id="phist"></div>
+      <details id="pset"><summary>Account settings and backup</summary><div>
+        <div class="two"><label for="pfee">Cost per trade, %<input id="pfee" inputmode="decimal" autocomplete="off" ></label><label for="pstart">Start amount, NOK<input id="pstart" inputmode="decimal" autocomplete="off" value="100000"></label></div>
+        <button type="button" id="preset">Start over</button> <button type="button" id="psave">Save backup file</button> <button type="button" id="pload">Load backup file</button><input type="file" id="pfile" accept=".json,application/json" hidden>
+        <p>The account is saved in this browser only. Use the backup file to move it to another device. Safari can clear it if you stay away for a week or more.</p>
+      </div></details>
+    </section>
     <section id="lab" aria-label="Strategy lab" hidden>
       <p class="lead">Tests every combination of the rules you tick on the chart you have open.</p>
       <details id="proof"><summary>What held up on real prices</summary><div>
@@ -103,5 +135,7 @@
 <script src="app.js"></script>
 <script src="labui.js"></script>
 <script src="combine.js"></script>
+<script src="paper.js"></script>
+<script src="paperui.js"></script>
 </body>
 </html>

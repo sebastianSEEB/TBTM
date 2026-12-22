@@ -53,6 +53,8 @@ function build() {
   main.attachPrimitive(drawings);
   const inside = S.on.includes("insiders") ? bars.filter(b => b.buy + b.sell >= .1).map(b => { const net = b.buy - b.sell; return { time: b.time, position: net >= 0 ? "belowBar" : "aboveBar", shape: "circle", color: net >= 0 ? C.up : C.down, text: innerWidth > 900 ? `${net >= 0 ? "Bought" : "Sold"} ${num(Math.abs(net), 1)}m` : "" }; }) : [];
   if (inside.length) LC.createSeriesMarkers(main, inside);
+  const mine = window.PaperUI?.marks(bars, S.sym) || [];
+  if (mine.length) LC.createSeriesMarkers(main, mine.map(t => ({ time: t.time, position: t.buy ? "belowBar" : "aboveBar", shape: "square", color: t.buy ? C.up : C.down, text: t.text })));
   const combo = window.Combine?.(bars), marks = overlay || combo?.trades;
   if (marks) LC.createSeriesMarkers(main, marks.map(t => ({ time: t.time, position: t.buy ? "belowBar" : "aboveBar", shape: t.buy ? "arrowUp" : "arrowDown", color: t.buy ? C.up : C.down, text: innerWidth > 900 && marks.length < 40 ? (t.buy ? "Buy" : "Sell") : "" })));
 
@@ -236,7 +238,8 @@ $("where").onchange = () => { S.where = $("where").value; $("search").value = ""
 $("order").onchange = () => { S.order = $("order").value; limit = 60; board(); };
 $("order").disabled = true;
 $("star").onclick = () => { S.stars = S.stars.includes(S.sym) ? S.stars.filter(x => x !== S.sym) : [...S.stars, S.sym]; save("stars", S.stars); quote(); board(); };
-segment("side", [["prices", "Prices"], ["lab", "Strategy lab"]], "prices", k => { mark("side", k); $("prices").hidden = k !== "prices"; $("lab").hidden = k !== "lab"; document.querySelector("main").classList.toggle("wide", k === "lab"); });
+segment("side", [["prices", "Prices"], ["lab", "Strategy lab"], ["paper", "Paper"]], "prices", side);
+function side(k) { mark("side", k); for (const x of ["prices", "lab", "paper"]) $(x).hidden = k !== x; document.querySelector("main").classList.toggle("wide", k !== "prices"); }
 $("search").onkeydown = e => { if (e.key === "Enter") { const m = matches()[0]; if (m) { $("search").value = ""; pick(m.id); $("search").blur(); } } };
 addEventListener("keydown", e => {
   if (e.target.matches("input,select") || e.ctrlKey || e.metaKey) return;
@@ -288,12 +291,12 @@ async function tick() {
       if (!i || !q) throw Error("empty");
       const before = quotes; index = i.symbols; quotes = { ...quotes, ...q.quotes };
       if (Date.now() - euUpdated > 600000) {
-        const job = loadEurope().then(board).catch(() => {});
+        const job = loadEurope().then(board).catch(() => {}); job.then(() => dispatchEvent(new Event("minutt:data")));
         if (!current()) await job; // the last stock looked at is a European one
       }
       if (!current()) S.sym = index[0].id;
       const fresh = q.updated !== updated; updated = q.updated;
-      if (fresh) { checkAlerts(before); quote(); board(); await show(); }
+      if (fresh) { checkAlerts(before); quote(); board(); await show(); dispatchEvent(new Event("minutt:data")); }
     }
     status();
   } catch (e) {
@@ -302,9 +305,9 @@ async function tick() {
   }
 }
 let lastTick = 0; const every = window.MINUTT.refreshSeconds * 1000;
-const beat = () => { if (Date.now() - lastTick >= every - 500 && (!document.hidden || S.alerts.some(a => !a.hit))) { lastTick = Date.now(); tick(); } };
+const beat = () => { if (Date.now() - lastTick >= every - 500 && (!document.hidden || S.alerts.some(a => !a.hit) || window.PaperUI?.active())) { lastTick = Date.now(); tick(); } };
 paint(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { paint(); redraw(); });
 if (window.MINUTT_NOTICE) { $("notice").textContent = window.MINUTT_NOTICE; $("notice").hidden = false; }
 beat(); setInterval(beat, 5000); setInterval(status, 20000); document.addEventListener("visibilitychange", beat);
-window.App = { redraw, needDaily, $, el, load, save, pct, tone, bars: () => bars, frame: () => S.tf, title: () => current()?.name, intraday, col, overlay(t) { overlay = t; redraw(); } };
+window.App = { side, find, pick, num, current, quotes: () => quotes, redraw, needDaily, $, el, load, save, pct, tone, bars: () => bars, frame: () => S.tf, title: () => current()?.name, intraday, col, overlay(t) { overlay = t; redraw(); } };
 }

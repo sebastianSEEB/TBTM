@@ -32,6 +32,14 @@ The list comes from FinanceDatabase (MIT licence) with one home listing per shar
 
 Under Indicators, *Combine* takes the rules you tick, a from and to date, and whether all, most or any must agree. It shows the return against just holding, and draws both under the chart. It trades at the open after a signal and uses the cost set in the lab. Forum and insider rules need an Oslo stock on 1D.
 
+## Paper trading
+
+The Paper tab trades with pretend money in NOK. Orders fill at the first stored price after they are placed, never at an older one. Shorts cost 3% a year to hold, and there is no borrowing: longs and shorts together cannot exceed the account's value. If a bar touches both stop loss and take profit, the loss is assumed. Dividends and share splits are not handled.
+
+Robots trade one stock on 5m, 15m, 1h or 1D bars. They run in the browser and replay every missed bar at the next visit, so the result is the same as if the page had been open. Minute data limits how far back that goes: about five days for the main list on 5m to 1h bars before gaps are filled from the 5m and 1h files, and ten days for other European stocks. Visit weekly, or use 1D.
+
+The account lives in the browser's local storage. Use the backup file to move it.
+
 ## Strategy lab
 
 Tick rules or make your own, then test every combination on the open chart. Each combination is tried with all rules agreeing and, from three rules up, with a majority agreeing. Trades happen at the open after the signal, long or in cash, with a cost each way. Combinations are ranked on the first 70% of the history and checked on the last 30%. Trust the unseen column, not the learned one. Up to 18 rules at once.
@@ -61,4 +69,4 @@ Same result, pushed from your machine. Disable the workflow in the Actions tab f
 
 Charts use TradingView Lightweight Charts™, Copyright © TradingView, Inc., Apache License 2.0. Keep the credit in the footer.
 
-Tests: `python -m unittest tests/test_collector.py` and `node tests/test_lab.js`
+Tests: `python -m unittest tests/test_collector.py` `node tests/test_lab.js` and `node tests/test_paper.js`

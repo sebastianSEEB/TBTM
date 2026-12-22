@@ -27,5 +27,11 @@
  {"symbol":"USDNOK=X","name":"US dollar / krone","group":"Macro"},
  {"symbol":"EURNOK=X","name":"Euro / krone","group":"Macro"},
  {"symbol":"BTC-USD","name":"Bitcoin","group":"Crypto"},
- {"symbol":"ETH-USD","name":"Ether","group":"Crypto"}
+ {"symbol":"ETH-USD","name":"Ether","group":"Crypto"},
+ {"symbol":"SEKNOK=X","name":"Swedish krona / krone","group":"Currencies"},
+ {"symbol":"DKKNOK=X","name":"Danish krone / krone","group":"Currencies"},
+ {"symbol":"PLNNOK=X","name":"Polish zloty / krone","group":"Currencies"},
+ {"symbol":"CZKNOK=X","name":"Czech koruna / krone","group":"Currencies"},
+ {"symbol":"HUFNOK=X","name":"Hungarian forint / krone","group":"Currencies"},
+ {"symbol":"ISKNOK=X","name":"Icelandic krona / krone","group":"Currencies"}
 ]
