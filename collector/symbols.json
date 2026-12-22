@@ -30,8 +30,8 @@
  {"symbol":"ETH-USD","name":"Ether","group":"Crypto"},
  {"symbol":"SEKNOK=X","name":"Swedish krona / krone","group":"Currencies"},
  {"symbol":"DKKNOK=X","name":"Danish krone / krone","group":"Currencies"},
- {"symbol":"PLNNOK=X","name":"Polish zloty / krone","group":"Currencies"},
- {"symbol":"CZKNOK=X","name":"Czech koruna / krone","group":"Currencies"},
- {"symbol":"HUFNOK=X","name":"Hungarian forint / krone","group":"Currencies"},
- {"symbol":"ISKNOK=X","name":"Icelandic krona / krone","group":"Currencies"}
+ {"symbol":"EURPLN=X","name":"Euro / Polish zloty","group":"Currencies"},
+ {"symbol":"EURCZK=X","name":"Euro / Czech koruna","group":"Currencies"},
+ {"symbol":"EURHUF=X","name":"Euro / Hungarian forint","group":"Currencies"},
+ {"symbol":"EURISK=X","name":"Euro / Icelandic krona","group":"Currencies"}
 ]

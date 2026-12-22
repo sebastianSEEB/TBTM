@@ -24,7 +24,17 @@ function fx(ccy, t) {
   const a = fxBars[ccy]; if (!a?.length) return null;
   let i = a.length - 1; while (i > 0 && a[i].time > t) i--; return a[i].close;
 }
-async function loadFx(list) { for (const c of new Set(list)) { const s = c !== "NOK" && App.find(c + "NOK_X"); if (s) try { fxBars[c] = await Data.bars(s, "1D"); } catch {} } }
+async function loadFx(list) {
+  const get = async sid => { const s = App.find(sid); return s ? Data.bars(s, "1D") : null; };
+  for (const c of new Set(list)) if (c !== "NOK") try {
+    let a = await get(c + "NOK_X");
+    if (!a?.length) { // no direct rate: go through the euro
+      const nok = await get("EURNOK_X"), per = await get(`EUR${c}_X`); if (!nok?.length || !per?.length) continue;
+      let i = 0; a = per.filter(b => b.time >= nok[0].time).map(b => { while (i + 1 < nok.length && nok[i + 1].time <= b.time) i++; return { time: b.time, close: nok[i].close / b.close }; });
+    }
+    fxBars[c] = a;
+  } catch {}
+}
 
 /* Catching up: every bar since the last visit is replayed, so robots trade as if the page had been open. */
 let running = null, again = false;
