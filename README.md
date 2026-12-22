@@ -71,6 +71,6 @@ Same result, pushed from your machine. Disable the workflow in the Actions tab f
 - **Terms.** `yfinance` is an unofficial client and Yahoo's data is meant for personal use. A public repo republishes it, so keep this a personal project or change the provider in `collector/source.py`. GitHub also limits using Actions as a general-purpose server; running the collector on your own computer avoids that.
 - **Drawings, alerts and settings** are saved in your browser only. Alerts fire while the page is open.
 
-Charts use TradingView Lightweight Charts™, Copyright © TradingView, Inc., Apache License 2.0. Keep the credit in the footer.
+Charts use TradingView Lightweight Charts™, Copyright © TradingView, Inc., Apache License 2.0. Its logo is switched off on the chart, so the credit and the link in the footer must stay. The SK mark in `docs/sk.svg` is drawn from Pirata One (SIL Open Font License).
 
 Tests: `python -m unittest tests/test_collector.py` `node tests/test_lab.js`, `node tests/test_relate.js` and `node tests/test_paper.js`
