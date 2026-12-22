@@ -56,6 +56,7 @@ const Data = (() => {
   // Insider trades and forum activity for Oslo stocks, one line per day. Each line only holds
   // what was known by 16:00 that day. Days before a source existed stay empty, not zero.
   let meta = null;
+  const covered = async () => { try { meta ??= await json("signals/meta.json"); } catch {} return meta?.symbols || []; };
   async function addSignals(sym, daily) {
     if (!sym.symbol?.endsWith(".OL")) return;
     try {
@@ -90,5 +91,5 @@ const Data = (() => {
     if (tf === "1D") await addSignals(sym, daily);
     return tf === "1D" ? daily : group(daily, tf === "1W" ? week : month);
   }
-  return { refresh: () => src.refresh(), index: () => json("index.json"), quotes: () => json("quotes.json"), europe: () => json("eu/europe.json").catch(() => null), bars, oslo };
+  return { refresh: () => src.refresh(), index: () => json("index.json"), quotes: () => json("quotes.json"), europe: () => json("eu/europe.json").catch(() => null), bars, oslo, covered };
 })();

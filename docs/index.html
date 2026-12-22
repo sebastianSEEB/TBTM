@@ -31,14 +31,15 @@
         <section id="combine" aria-label="Combine indicators">
           <h2>Combine</h2>
           <p>Tick what must be true to own the stock.</p>
-          <div id="cparts"></div>
           <label for="cneed">Own it when <select id="cneed"><option value="all">all of them agree</option><option value="most">most of them agree</option><option value="any">any of them is true</option></select></label>
           <div class="dates"><label for="cfrom">From<input type="date" id="cfrom"></label><label for="cto">To<input type="date" id="cto"></label></div>
           <div class="seg" id="cquick" role="group" aria-label="Period"></div>
           <div id="cresult" role="status"></div>
+          <div id="cparts"></div>
         </section></div></details>
       <button id="log" type="button" aria-pressed="false">Log scale</button>
     </div>
+    <div id="signote" role="status" hidden></div>
     <div id="chartwrap"><div id="legend" aria-live="off"></div><div id="chart"></div><p id="empty" hidden></p></div>
     <div id="tools">
       <div class="seg" id="draw" role="group" aria-label="Drawing tools"></div>

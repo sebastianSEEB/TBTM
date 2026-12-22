@@ -91,7 +91,7 @@ function build() {
   }
   if (pane > 1) chart.panes()[0].setStretchFactor(1);
   drawings.set(S.draw[S.sym] || [], bars.map(b => b.time));
-  showAlerts(); legend();
+  showAlerts(); legend(); signalNote();
 }
 
 function legend(b = bars[bars.length - 1]) {
@@ -196,13 +196,37 @@ $("alertform").onsubmit = e => {
   try { if (Notification.permission === "default") Notification.requestPermission()?.catch?.(() => {}); } catch {}
 };
 
+/* Insider trades and sentiment only exist for some stocks and only on 1D, so say why nothing shows. */
+let noted = 0;
+async function signalNote() {
+  const mine = ++noted, box = $("signote"), want = ["insiders", "forum"].filter(k => S.on.includes(k)); if (!want.length) { box.hidden = true; return; }
+  const list = await Data.covered(); if (mine !== noted) return;
+  const name = current()?.name || "This stock", out = [], button = (textContent, onclick) => el("button", { type: "button", textContent, onclick });
+  if (!list.includes(S.sym)) {
+    out.push(el("span", { textContent: `${name} has no insider or forum data, because nordnet-scraper does not follow it. Try:` }), ...index.filter(s => list.includes(s.id)).slice(0, 6).map(s => button(s.name, () => { if (S.tf !== "1D") setFrame("1D"); pick(s.id); })));
+  } else if (S.tf !== "1D") out.push(el("span", { textContent: "Insider trades and sentiment show on 1D." }), button("Switch to 1D", () => setFrame("1D")));
+  else {
+    const day = t => new Date(t * 1000).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+    if (S.on.includes("insiders")) {
+      let i = bars.length - 1; while (i >= 0 && !(bars[i].buy + bars[i].sell >= .1)) i--;
+      if (i < 0) out.push(el("span", { textContent: "No insider trades found since 2020." }));
+      else { const n = bars[i].buy - bars[i].sell; out.push(el("span", { textContent: `Last insider trade: ${n >= 0 ? "bought" : "sold"} ${num(Math.abs(n), 1)}m NOK on ${day(bars[i].time)}.` }), button("Show it", () => chart.timeScale().setVisibleLogicalRange({ from: i - 60, to: i + 60 }))); }
+    }
+    if (S.on.includes("forum")) { const n = bars.filter(b => b.posts).length, f = bars.findIndex(b => b.posts != null); out.push(el("span", { textContent: n ? `3-star posts on ${n} ${n === 1 ? "day" : "days"} since 17 November.` : "No posts by 3-star users since 17 November." })); if (n) out.push(button("Zoom to sentiment", () => chart.timeScale().setVisibleLogicalRange({ from: f - 8, to: bars.length + 2 }))); }
+  }
+  box.replaceChildren(...out); box.hidden = false;
+}
+function setFrame(k) { S.tf = k; save("tf", k); mark("tf", k); show(); }
+// Ticking something that needs daily bars moves the chart there by itself.
+async function needDaily() { if (S.tf !== "1D" && (await Data.covered()).includes(S.sym)) setFrame("1D"); }
+
 /* controls */
 const segment = (id, items, active, act) => { $(id).replaceChildren(...items.map(([k, label]) => { const b = el("button", { type: "button", textContent: label, onclick: () => act(k) }); b.dataset.k = k; return b; })); mark(id, active); };
 const mark = (id, k) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
-segment("tf", ["1m", "5m", "15m", "1h", "1D", "1W", "1M"].map(x => [x, x]), S.tf, k => { S.tf = k; save("tf", k); mark("tf", k); show(); });
+segment("tf", ["1m", "5m", "15m", "1h", "1D", "1W", "1M"].map(x => [x, x]), S.tf, setFrame);
 segment("kind", Object.keys(KINDS).map(x => [x, x]), S.kind, k => { S.kind = k; save("kind", k); mark("kind", k); redraw(); });
 segment("draw", [["trend", "Trend line"], ["level", "Level"], ["fib", "Fibonacci"]], null, k => arm(tool === k ? null : k));
-$("ind").replaceChildren(...Object.entries(INDICATORS).map(([k, label]) => el("label", {}, el("input", { type: "checkbox", id: "i-" + k, checked: S.on.includes(k), onchange: e => { S.on = e.target.checked ? [...S.on, k] : S.on.filter(x => x !== k); save("on", S.on); redraw(); } }), label)));
+$("ind").replaceChildren(...Object.entries(INDICATORS).map(([k, label]) => el("label", {}, el("input", { type: "checkbox", id: "i-" + k, checked: S.on.includes(k), onchange: e => { S.on = e.target.checked ? [...S.on, k] : S.on.filter(x => x !== k); save("on", S.on); redraw(); if (e.target.checked && ["insiders", "forum"].includes(k)) needDaily(); } }), label)));
 document.addEventListener("click", e => { if (!$("indbox").contains(e.target)) $("indbox").open = false; });
 $("log").setAttribute("aria-pressed", S.log);
 $("log").onclick = () => { S.log = !S.log; save("log", S.log); $("log").setAttribute("aria-pressed", S.log); redraw(); };
@@ -282,5 +306,5 @@ const beat = () => { if (Date.now() - lastTick >= every - 500 && (!document.hidd
 paint(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { paint(); redraw(); });
 if (window.MINUTT_NOTICE) { $("notice").textContent = window.MINUTT_NOTICE; $("notice").hidden = false; }
 beat(); setInterval(beat, 5000); setInterval(status, 20000); document.addEventListener("visibilitychange", beat);
-window.App = { redraw, $, el, load, save, pct, tone, bars: () => bars, frame: () => S.tf, title: () => current()?.name, intraday, col, overlay(t) { overlay = t; redraw(); } };
+window.App = { redraw, needDaily, $, el, load, save, pct, tone, bars: () => bars, frame: () => S.tf, title: () => current()?.name, intraday, col, overlay(t) { overlay = t; redraw(); } };
 }

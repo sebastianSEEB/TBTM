@@ -10,7 +10,7 @@ const set = () => { save("combine", C); App.redraw(); };
 
 function parts() {
   $("cparts").replaceChildren(...all().map(r => {
-    const ok = fits(r), box = el("input", { type: "checkbox", id: "c-" + r.id, checked: C.ids.includes(r.id), disabled: !ok && !C.ids.includes(r.id), onchange: e => { C.ids = e.target.checked ? [...C.ids, r.id] : C.ids.filter(x => x !== r.id); set(); } });
+    const ok = fits(r), box = el("input", { type: "checkbox", id: "c-" + r.id, checked: C.ids.includes(r.id), disabled: !ok && !Lab.uses(r, Lab.DAILY) && !C.ids.includes(r.id), onchange: e => { if (e.target.checked && Lab.uses(r, Lab.DAILY)) App.needDaily(); C.ids = e.target.checked ? [...C.ids, r.id] : C.ids.filter(x => x !== r.id); set(); } });
     return el("label", {}, box, el("span", { textContent: r.name + (ok ? "" : Lab.uses(r, ["vwap"]) ? " (1m to 1h only)" : " (Oslo stocks, 1D only)") }));
   }));
 }
