@@ -28,6 +28,10 @@ One Yahoo request returns every minute bar of the day, so each stock is asked fo
 
 The list comes from FinanceDatabase (MIT licence) with one home listing per share. Romania is almost missing, and the Bulgarian, Croatian, Slovenian, Slovak, Cypriot, Maltese and Luxembourg exchanges are not covered. Rebuild it with `tools/build_universe.py`. Symbols that return nothing three times are skipped for a month.
 
+## Correlation panel
+
+Beside the chart, each ticked indicator is compared with the stock's own 5-bar moves: the last five and the next five. It uses rank correlation over every bar loaded. "Could be luck" means the link is smaller than two standard errors, counting overlapping moves only once. Averages, VWAP and Bollinger bands are measured as the price's distance to them, because the lines themselves follow the price by construction.
+
 ## Combine indicators
 
 Under Indicators, *Combine* takes the rules you tick, a from and to date, and whether all, most or any must agree. It shows the return against just holding, and draws both under the chart. It trades at the open after a signal and uses the cost set in the lab. Forum and insider rules need an Oslo stock on 1D.
@@ -69,4 +73,4 @@ Same result, pushed from your machine. Disable the workflow in the Actions tab f
 
 Charts use TradingView Lightweight Charts™, Copyright © TradingView, Inc., Apache License 2.0. Keep the credit in the footer.
 
-Tests: `python -m unittest tests/test_collector.py` `node tests/test_lab.js` and `node tests/test_paper.js`
+Tests: `python -m unittest tests/test_collector.py` `node tests/test_lab.js`, `node tests/test_relate.js` and `node tests/test_paper.js`

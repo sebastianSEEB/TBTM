@@ -38,9 +38,11 @@
           <div id="cparts"></div>
         </section></div></details>
       <button id="log" type="button" aria-pressed="false">Log scale</button>
+      <button id="relbtn" type="button" aria-pressed="true">Correlation</button>
     </div>
     <div id="signote" role="status" hidden></div>
-    <div id="chartwrap"><div id="legend" aria-live="off"></div><div id="chart"></div><p id="empty" hidden></p></div>
+    <div id="stage"><div id="chartwrap"><div id="legend" aria-live="off"></div><div id="chart"></div><p id="empty" hidden></p></div>
+      <section id="relate" aria-label="Correlation with the stock" hidden><h2>Follows the stock?</h2><div id="relrows"></div><p id="relnote"></p></section></div>
     <div id="tools">
       <div class="seg" id="draw" role="group" aria-label="Drawing tools"></div>
       <button id="undo" type="button">Undo</button>
@@ -133,6 +135,7 @@
 <script src="drawings.js"></script>
 <script src="lab.js"></script>
 <script src="app.js"></script>
+<script src="relate.js"></script>
 <script src="labui.js"></script>
 <script src="combine.js"></script>
 <script src="paper.js"></script>
