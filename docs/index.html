@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minutt</title>
+<meta name="claude:search" content="Market charting tool with a price board, candlestick charts, technical indicators, drawing tools and price alerts. Prices are stored every minute. Warm stone background with black type and brick red accents. Similar purpose to a stock chart or trading terminal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171513'/%3E%3Cpath d='M16 5v11l8 5' stroke='%23e7e4df' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#" aria-label="Minutt, home"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 8v8l5.5 3.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>Minutt</a>
+  <p id="status" role="status">Loading prices</p>
+  <button id="theme" type="button">Dark</button>
+</header>
+<p id="notice" hidden></p>
+<main>
+  <section id="view" aria-label="Chart">
+    <div id="quote">
+      <div><h1 id="name">&nbsp;</h1><p id="sub"></p></div>
+      <button id="star" type="button" hidden></button>
+      <div id="price"><b id="last"></b><span id="chg"></span></div>
+      <dl id="stats"></dl>
+    </div>
+    <div id="bar">
+      <div class="seg" id="tf" role="group" aria-label="Bar length"></div>
+      <div class="seg" id="kind" role="group" aria-label="Chart style"></div>
+      <details id="indbox"><summary>Indicators</summary><div id="ind"></div></details>
+      <button id="log" type="button" aria-pressed="false">Log scale</button>
+    </div>
+    <div id="chartwrap"><div id="legend" aria-live="off"></div><div id="chart"></div><p id="empty" hidden></p></div>
+    <div id="tools">
+      <div class="seg" id="draw" role="group" aria-label="Drawing tools"></div>
+      <button id="undo" type="button">Undo</button>
+      <button id="clear" type="button">Clear drawings</button>
+      <span id="hint" role="status"></span>
+      <button id="csv" type="button">Download CSV</button>
+    </div>
+    <form id="alertform">
+      <label for="alertprice">Alert me when the price crosses</label>
+      <input id="alertprice" inputmode="decimal" autocomplete="off" placeholder="0.00">
+      <button type="submit">Add alert</button>
+      <ul id="alerts"></ul>
+    </form>
+  </section>
+  <aside>
+    <div class="seg" id="side" role="group" aria-label="Side panel"></div>
+    <section id="prices" aria-label="Price board">
+      <input id="search" type="search" placeholder="Search all stocks, or press /" aria-label="Search all stocks" autocomplete="off">
+      <div class="two"><select id="where" aria-label="Which stocks"></select><select id="order" aria-label="Order"><option value="name">By name</option><option value="up">Biggest rise</option><option value="down">Biggest fall</option></select></div>
+      <div id="board"></div>
+    </section>
+    <section id="lab" aria-label="Strategy lab" hidden>
+      <p class="lead">Tests every combination of the rules you tick on the chart you have open.</p>
+      <details id="proof"><summary>What held up on real prices</summary><div>
+        <p>All 16,291 combinations of the 13 daily rules, run on 560 larger European stocks, March 2020 to December 2026, 0.15% cost per trade. Tested once, on 22 December 2026.</p>
+        <table><thead><tr><th>Dec 2024 to Dec 2026</th><th>A year</th><th>Deepest fall</th></tr></thead><tbody>
+        <tr><td>Hold all 560</td><td>18.7%</td><td>17.2%</td></tr>
+        <tr><td>Price above SMA 200 and SMA 50 above SMA 200</td><td>10.8%</td><td>8.5%</td></tr></tbody></table>
+        <p><b>No combination earned more than holding.</b> The slow trend rules came out best: about half the fall for a little over half the gain. Volume above average and Bollinger dips were among the weakest.</p>
+        <p>The stock list is today's, so companies that failed are missing and every figure is flattered.</p>
+        <p><b>Insider buys and the forum:</b> no signal has passed a strict test yet. Forum mood mostly follows the price the same day.</p>
+      </div></details>
+      <div id="rules"></div>
+      <details id="own"><summary>Create your own rule</summary>
+        <form id="ownform">
+          <label for="ruletitle">Name</label><input id="ruletitle" maxlength="60" autocomplete="off" placeholder="Optional">
+          <span>Be in the stock when</span><div class="cond" id="cond-in"></div>
+          <label class="check"><input type="checkbox" id="hasout"> Stay in until something else happens</label>
+          <div class="cond" id="cond-out" hidden></div>
+          <button type="submit">Add rule</button>
+        </form>
+      </details>
+      <div class="two">
+        <label for="fee">Cost per trade, %<input id="fee" inputmode="decimal" value="0.1"></label>
+        <label for="rank">Rank by<select id="rank"><option value="risk">Return for the risk</option><option value="return">Total return</option></select></label>
+      </div>
+      <button id="runlab" type="button">Test</button>
+      <p id="labmsg" role="status"></p>
+      <div id="result"></div>
+    </section>
+  </aside>
+</main>
+<footer>Prices come from Yahoo Finance and can lag the exchange by 15 minutes or more. Not investment advice. Charts drawn with <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a>, Copyright © TradingView, Inc., Apache License 2.0.</footer>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="config.js"></script>
+<script src="indicators.js"></script>
+<script src="data.js"></script>
+<script src="drawings.js"></script>
+<script src="lab.js"></script>
+<script src="app.js"></script>
+<script src="labui.js"></script>
+</body>
+</html>

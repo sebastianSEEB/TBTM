@@ -1,0 +1,26 @@
+name: Collect all of Europe
+on:
+  schedule:
+    - cron: "*/20 6-17 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: collect-europe
+  cancel-in-progress: false
+jobs:
+  europe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: collector/requirements.txt
+      - run: pip install -r collector/requirements.txt
+      - run: |
+          git config --global user.name "price-collector"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: python collector/europe.py
