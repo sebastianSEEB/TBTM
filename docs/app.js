@@ -27,7 +27,7 @@ const col = n => { probe.style.color = `var(--${n})`; return getComputedStyle(pr
 const fade = (c, a) => c.replace("rgb(", "rgba(").replace(")", `,${a})`);
 let C = {};
 
-const chart = LC.createChart($("chart"), { autoSize: true, layout: { attributionLogo: true, fontFamily: "'Schibsted Grotesk',sans-serif", fontSize: 12 }, crosshair: { mode: LC.CrosshairMode.Normal }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, rightOffset: 6 } });
+const chart = LC.createChart($("chart"), { autoSize: true, layout: { attributionLogo: false, fontFamily: "'Schibsted Grotesk',sans-serif", fontSize: 12 }, crosshair: { mode: LC.CrosshairMode.Normal }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, rightOffset: 6 } });
 const drawings = new Drawings();
 let main = null, extra = [], alertLines = [];
 
